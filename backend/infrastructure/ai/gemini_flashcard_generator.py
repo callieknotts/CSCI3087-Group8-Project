@@ -13,7 +13,7 @@ from entity.flashcardGenerator import (
 # on a schedule (see https://ai.google.dev/gemini-api/docs/deprecations), so check the list
 # of current stable models in Google AI Studio when you set this up.
 DEFAULT_MODEL = "gemini-3.5-flash"
-REQUEST_TIMEOUT_MS = 60_000  # the google-genai SDK counts timeouts in milliseconds
+REQUEST_TIMEOUT_MS = 120_000  # 2 minutes (100 cards take a while). The SDK counts in milliseconds
 
 SYSTEM_INSTRUCTION = """\
 You turn a student's study notes into flashcards.

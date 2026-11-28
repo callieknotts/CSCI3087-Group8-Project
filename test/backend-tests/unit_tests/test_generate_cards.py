@@ -75,13 +75,13 @@ def test_empty_or_too_long_notes_are_refused_before_calling_the_ai():
     assert generator.calls == []
 
 
-def test_the_card_count_is_kept_between_1_and_30():
+def test_the_card_count_is_kept_between_1_and_100():
     user_id, deck_id, generator, use_case = setup([DraftCard("a", "b")])
 
     use_case.execute(user_id, deck_id, "notes", count=500)
     use_case.execute(user_id, deck_id, "notes", count=0)
 
-    assert [count for _, count in generator.calls] == [30, 1]
+    assert [count for _, count in generator.calls] == [100, 1]
 
 
 def test_bad_output_is_cleaned_up():

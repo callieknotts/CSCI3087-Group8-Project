@@ -4,7 +4,7 @@ from entity.flashcardGenerator import DraftCard, FlashcardGenerator, GeneratorFa
 from entity.repo.deckRepo import DeckRepository
 
 MAX_NOTES_CHARS = 30_000
-MAX_CARDS = 30
+MAX_CARDS = 100
 MAX_SIDE_CHARS = 500  # a longer side is not a flashcard; the saved card must stay readable
 
 

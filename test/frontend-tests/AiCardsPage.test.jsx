@@ -177,3 +177,58 @@ test('opened from the create / edit page, it goes back there', async () => {
     await screen.findByText(/Added 3 cards to Biology/);
     expect(screen.getByRole('link', {name: 'Back to creating & editing'})).toHaveAttribute('href', '/manage?select=b');
 });
+
+test('offers up to 100 cards and shows an estimated time before starting', async () => {
+    fakeBackend();
+    renderAt('/decks/b/ai-cards');
+
+    expect(await screen.findByRole('option', {name: 'up to 100'})).toBeInTheDocument();
+    expect(screen.queryByRole('option', {name: 'up to 150'})).not.toBeInTheDocument();
+    expect(screen.getByText(/Estimated time: about \d+ seconds?/)).toBeInTheDocument();
+});
+
+test('asking for 100 cards sends 100', async () => {
+    const {spy} = fakeBackend();
+    const user = userEvent.setup();
+    renderAt('/decks/b/ai-cards');
+
+    await user.selectOptions(await screen.findByLabelText('Number of cards'), '100');
+    await writeNotesAndGenerate(user);
+    await screen.findByText(/Check the cards before adding them/);
+
+    const call = spy.mock.calls.find(([url]) => url === '/api/decks/b/ai/cards');
+    expect(JSON.parse(call[1].body).count).toBe(100);
+});
+
+test('a progress bar shows while the AI is working', async () => {
+    let release;
+    fakeBackend({
+        generate: () =>
+            new Promise((resolve) => {
+                release = () => resolve(reply(200, {cards: DRAFTS}));
+            }),
+    });
+    const user = userEvent.setup();
+    renderAt('/decks/b/ai-cards');
+    await writeNotesAndGenerate(user);
+
+    expect(await screen.findByRole('progressbar', {name: 'Making cards'})).toBeInTheDocument();
+    release();
+    await screen.findByText(/Check the cards before adding them/);
+    expect(screen.queryByRole('progressbar', {name: 'Making cards'})).not.toBeInTheDocument();
+});
+
+test('Keep none and Keep all change every card at once', async () => {
+    fakeBackend();
+    const user = userEvent.setup();
+    renderAt('/decks/b/ai-cards');
+    await writeNotesAndGenerate(user);
+    await screen.findByText('3 of 3 kept');
+
+    await user.click(screen.getByRole('button', {name: 'Keep none'}));
+    expect(screen.getByText('0 of 3 kept')).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Add 0 cards'})).toBeDisabled();
+
+    await user.click(screen.getByRole('button', {name: 'Keep all'}));
+    expect(screen.getByRole('button', {name: 'Add 3 cards'})).toBeEnabled();
+});

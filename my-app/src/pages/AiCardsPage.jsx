@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { createCard, generateCardsFromNotes } from '../api/decksApi';
 import StudyFrame from '../components/StudyFrame';
+import TimedProgress from '../components/TimedProgress';
 import { useLoad } from '../hooks/useLoad';
 import { paths } from '../routes';
+import { baselineSeconds, estimateSeconds, formatSeconds, saveSpeed } from '../utils/aiTiming';
 import { loadFlashcardSet } from '../utils/loadFlashcardSet';
 import './AiCardsPage.css';
 
@@ -11,7 +13,7 @@ import './AiCardsPage.css';
 // checks / edits / unticks them, and only the ones they keep are saved. Routes:
 //   /decks/:deckId/ai-cards   /decks/:deckId/subdecks/:subdeckId/ai-cards
 export const MAX_NOTES_CHARS = 30000; // the server enforces the same limit
-const COUNTS = [5, 10, 15, 20, 30];
+export const COUNTS = [5, 10, 20, 30, 50, 75, 100]; // the server's limit is 100 too
 
 export default function AiCardsPage() {
   const { deckId, subdeckId } = useParams();
@@ -58,6 +60,8 @@ function AiCards({ set, deckId, subdeckId }) {
   const [count, setCount] = useState(10);
   const [drafts, setDrafts] = useState([]); // { id, front, back, keep }
   const [savedCount, setSavedCount] = useState(0);
+  const [saveProgress, setSaveProgress] = useState({ done: 0, total: 0 }); // real progress while adding
+  const [runEstimate, setRunEstimate] = useState(10); // seconds the current AI run is expected to take
   const [error, setError] = useState('');
 
   const tooLong = notes.length > MAX_NOTES_CHARS;
@@ -85,9 +89,13 @@ function AiCards({ set, deckId, subdeckId }) {
   async function generate() {
     if (step !== 'write' && step !== 'review') return;
     setError('');
+    setRunEstimate(estimateSeconds(count, notes.length));
     setStep('generating');
+    const baseline = baselineSeconds(count, notes.length);
+    const started = Date.now();
     try {
       const result = await generateCardsFromNotes(deckId, { notes, count });
+      saveSpeed((Date.now() - started) / 1000, baseline); // the next estimate learns from this run
       setDrafts(result.cards.map((card, i) => ({ id: i, front: card.front, back: card.back, keep: true })));
       setStep('review');
     } catch (err) {
@@ -109,6 +117,7 @@ function AiCards({ set, deckId, subdeckId }) {
     if (step !== 'review' || complete.length === 0 || hasIncomplete) return;
     setError('');
     setStep('saving');
+    setSaveProgress({ done: 0, total: complete.length });
     let saved = 0;
     for (const draft of complete) {
       try {
@@ -121,6 +130,7 @@ function AiCards({ set, deckId, subdeckId }) {
           subdeck_id: subdeckId ?? null,
         });
         saved += 1;
+        setSaveProgress({ done: saved, total: complete.length });
         setDrafts((list) => list.filter((d) => d.id !== draft.id));
       } catch (err) {
         setSavedCount((n) => n + saved);
@@ -178,6 +188,30 @@ function AiCards({ set, deckId, subdeckId }) {
 
         {drafts.length === 0 && <p className="flash-message">No cards left to add.</p>}
 
+        {drafts.length > 1 && (
+          <div className="ai-bulk">
+            <span>
+              {kept.length} of {drafts.length} kept
+            </span>
+            <button
+              type="button"
+              className="btn btn-type2 study-tool"
+              disabled={busy}
+              onClick={() => setDrafts((list) => list.map((d) => ({ ...d, keep: true })))}
+            >
+              Keep all
+            </button>
+            <button
+              type="button"
+              className="btn btn-type2 study-tool"
+              disabled={busy}
+              onClick={() => setDrafts((list) => list.map((d) => ({ ...d, keep: false })))}
+            >
+              Keep none
+            </button>
+          </div>
+        )}
+
         <ul className="ai-drafts">
           {drafts.map((draft, i) => (
             <li key={draft.id} className={`ai-draft${draft.keep ? '' : ' ai-draft--off'}`}>
@@ -211,6 +245,24 @@ function AiCards({ set, deckId, subdeckId }) {
             </li>
           ))}
         </ul>
+
+        {busy && (
+          <div className="ai-progress">
+            <div
+              className="flash-progress"
+              role="progressbar"
+              aria-label="Adding cards"
+              aria-valuemin={0}
+              aria-valuemax={saveProgress.total}
+              aria-valuenow={saveProgress.done}
+            >
+              <span style={{ width: `${(saveProgress.done / Math.max(1, saveProgress.total)) * 100}%` }} />
+            </div>
+            <p className="ai-progress-text">
+              Adding {saveProgress.done} of {saveProgress.total} cards…
+            </p>
+          </div>
+        )}
 
         {hasIncomplete && (
           <p className="type-warning" role="status">
@@ -289,6 +341,13 @@ function AiCards({ set, deckId, subdeckId }) {
           </select>
         </label>
       </div>
+
+      <p className="ai-estimate">
+        Estimated time: about {formatSeconds(estimateSeconds(count, notes.length))} (a rough guess that
+        improves as you use it).
+      </p>
+
+      {generating && <TimedProgress estimate={runEstimate} />}
 
       {error && (
         <p className="flash-message" role="alert">
