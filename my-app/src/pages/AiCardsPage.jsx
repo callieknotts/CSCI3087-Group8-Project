@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { createCard, generateCardsFromNotes } from '../api/decksApi';
 import StudyFrame from '../components/StudyFrame';
 import { useLoad } from '../hooks/useLoad';
@@ -45,7 +45,11 @@ export default function AiCardsPage() {
 
 function AiCards({ set, deckId, subdeckId }) {
   const { onUnauthorized } = useOutletContext();
-  const { title, backTo, backLabel, cards } = set;
+  const { title, cards } = set;
+  // opened from the create / edit page: go back there. Opened any other way: back to the deck.
+  const fromManage = useLocation().state?.from === paths.manage;
+  const backTo = fromManage ? paths.manageFor(subdeckId ?? deckId) : set.backTo;
+  const backLabel = fromManage ? 'Create & edit decks' : set.backLabel;
   // new cards go after the ones already directly in this deck / subdeck
   const firstPosition = subdeckId ? cards.length : cards.filter((card) => !card.subdeck_id).length;
 
@@ -145,7 +149,7 @@ function AiCards({ set, deckId, subdeckId }) {
           </strong>
         </p>
         <Link className="btn btn-type1" to={backTo}>
-          Go to {backLabel.toLowerCase()}
+          {fromManage ? 'Back to creating & editing' : `Go to ${backLabel.toLowerCase()}`}
         </Link>{' '}
         <button
           type="button"

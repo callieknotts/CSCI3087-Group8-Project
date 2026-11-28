@@ -52,9 +52,9 @@ function fakeBackend({generate = () => reply(200, {cards: DRAFTS}), createStatus
     return {spy, created};
 }
 
-function renderAt(address) {
+function renderAt(address, state = null) {
     return render(
-        <MemoryRouter initialEntries={[address]}>
+        <MemoryRouter initialEntries={[{pathname: address, state}]}>
             <Routes>
                 <Route element={<Outlet context={{user: {id: 'u1'}, onUnauthorized: () => {}}} />}>
                     <Route path="decks/:deckId/ai-cards" element={<AiCardsPage />} />
@@ -163,4 +163,17 @@ test('notes over the limit cannot be sent', async () => {
 
     expect(screen.getByText(/too long/)).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Make flashcards'})).toBeDisabled();
+});
+
+test('opened from the create / edit page, it goes back there', async () => {
+    fakeBackend();
+    const user = userEvent.setup();
+    renderAt('/decks/b/ai-cards', {from: '/manage'});
+
+    expect(await screen.findByRole('link', {name: /Create & edit decks/})).toHaveAttribute('href', '/manage?select=b');
+    await writeNotesAndGenerate(user);
+    await screen.findByText(/Check the cards before adding them/);
+    await user.click(screen.getByRole('button', {name: 'Add 3 cards'}));
+    await screen.findByText(/Added 3 cards to Biology/);
+    expect(screen.getByRole('link', {name: 'Back to creating & editing'})).toHaveAttribute('href', '/manage?select=b');
 });

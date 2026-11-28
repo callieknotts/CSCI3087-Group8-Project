@@ -48,11 +48,18 @@ export default function StudyLoader({ mode, children }) {
           ← {set.backLabel}
         </Link>
         <h1 className="flash-title">{set.title}</h1>
-        <p className="flash-message">
-          {deckId
-            ? 'There are no cards here yet, so there is nothing to study.'
-            : "You haven't starred any cards yet. Star a card while studying to find it here."}
-        </p>
+        <div className="flash-message">
+          <p>
+            {deckId
+              ? 'There are no cards here yet, so there is nothing to study.'
+              : "You haven't starred any cards yet. Star a card while studying to find it here."}
+          </p>
+          {deckId && (
+            <Link className="btn btn-type1" to={paths.manageFor(subdeckId ?? deckId)}>
+              Add cards
+            </Link>
+          )}
+        </div>
       </main>
     );
   }

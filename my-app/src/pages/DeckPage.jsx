@@ -82,6 +82,10 @@ export default function DeckPage() {
         {subdecks.length === 1 ? 'subdeck' : 'subdecks'}
       </p>
 
+      <p className="detail-edit">
+        <Link to={paths.manageFor(deck.id)}>Add or edit cards</Link>
+      </p>
+
       {/* one section per subdeck with its cards (the subdeck's own page has its flashcard button) */}
       {subdecks.map((sub) => (
         <section key={sub.id} className="detail-section" aria-label={sub.subdeckname}>

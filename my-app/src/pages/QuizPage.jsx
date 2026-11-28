@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { paths } from '../routes';
 import ShuffleControls from '../components/ShuffleControls';
 import StarButton from '../components/StarButton';
 import StudyFrame from '../components/StudyFrame';
@@ -18,6 +19,7 @@ export default function QuizPage() {
 function Quiz({ set }) {
   const { title, backTo, backLabel, cards } = set;
   const { starred, toggle, error } = useStarred(set.starred);
+  const { deckId, subdeckId } = useParams();
 
   const [questions, setQuestions] = useState(() => buildQuiz(cards)); // already in random order
   const [index, setIndex] = useState(0);
@@ -90,6 +92,13 @@ function Quiz({ set }) {
             usable {quizzableCards(cards).length === 1 ? 'card' : 'cards'} here (a card needs text on both
             sides). Add more cards, or pick another mode.
           </p>
+          {deckId && (
+            <>
+              <Link className="btn btn-type1" to={paths.manageFor(subdeckId ?? deckId)}>
+                Add cards
+              </Link>{' '}
+            </>
+          )}
           <Link className="btn btn-type2" to={backTo}>
             ← {backLabel}
           </Link>

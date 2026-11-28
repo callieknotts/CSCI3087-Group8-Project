@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { paths } from '../routes';
 import {
   listDecks,
   createDeck,
@@ -219,7 +220,32 @@ export default function ManagePage() {
   const [subdecksByDeck, setSubdecksByDeck] = useState({});
   const [rootCardsByDeck, setRootCardsByDeck] = useState({});
   const [subdeckCardsById, setSubdeckCardsById] = useState({});
-  const [selectedDeckId, setSelectedDeckId] = useState('');
+  const navigate = useNavigate();
+
+  // Which deck or subdeck is selected lives in the address (/manage?select=<id>), not in memory,
+  // so a refresh, the Back button, and links from other pages (a deck page, the AI cards page)
+  // all keep or choose it. Selecting is a "replace", so Back doesn't step through every click.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedDeckId = searchParams.get('select') ?? '';
+  const selectedRef = useRef(selectedDeckId); // the newest value, for code that runs after an await
+  useEffect(() => {
+    selectedRef.current = selectedDeckId;
+  });
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // same use as the old useState setter: a new id, or a function of the current one
+  function setSelectedDeckId(next) {
+    const id = typeof next === 'function' ? next(selectedRef.current) : next;
+    // never change the address after the user has left this page (a load can finish late)
+    if (!mountedRef.current || id === selectedRef.current) return;
+    setSearchParams(id ? { select: id } : {}, { replace: true });
+  }
   const [openDecks, setOpenDecks] = useState({});
 
   const [newDeckName, setNewDeckName] = useState('');
@@ -317,6 +343,14 @@ export default function ManagePage() {
       subdeckToParent[sub.id] = deck.id;
     }
   }
+
+  // a subdeck selected from the address needs its deck open in the sidebar to be seen
+  const selectedParentId = subdeckToParent[selectedDeckId];
+  useEffect(() => {
+    if (selectedParentId) {
+      setOpenDecks((prev) => (prev[selectedParentId] ? prev : { ...prev, [selectedParentId]: true }));
+    }
+  }, [selectedParentId]);
 
   function findItem(id) {
     if (!id) return null;
@@ -934,6 +968,32 @@ export default function ManagePage() {
                 </button>
               </div>
             </form>
+
+            <h3>Make cards from notes (AI)</h3>
+            <div className="panel">
+              <div className="row">
+                <button
+                  type="button"
+                  id="ai-cards"
+                  onClick={() =>
+                    navigate(
+                      selectedItem.isSubdeck
+                        ? paths.subdeckAiCards(rootDeckItem.id, selectedItem.id)
+                        : paths.deckAiCards(selectedItem.id),
+                      { state: { from: paths.manage } },
+                    )
+                  }
+                  disabled={saving}
+                >
+                  Make cards from my notes
+                </button>
+                <span className="hint">Cards go into ‘{selectedItem.name}’.</span>
+              </div>
+              <p className="hint">
+                Paste your notes and the AI suggests flashcards. You check and edit them before
+                anything is added.
+              </p>
+            </div>
 
             <h3>Import from CSV</h3>
             <div className="panel">
