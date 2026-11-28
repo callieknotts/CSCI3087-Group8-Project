@@ -26,6 +26,7 @@ from infrastructure.postgres_repositories.starredCardRepo import (
     PostgresStarredCardRepository
 )
 
+from infrastructure.ai.gemini_flashcard_generator import GeminiFlashcardGenerator
 from use_case.review.reviewSheduler import ReviewScheduler
 
 
@@ -73,3 +74,8 @@ def get_review_scheduler(
         state_repository=state_repository,
         log_repository=log_repository
     )
+
+
+def get_flashcard_generator():
+    # reads GEMINI_API_KEY / GEMINI_MODEL from the server's environment
+    return GeminiFlashcardGenerator()

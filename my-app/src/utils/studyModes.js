@@ -12,6 +12,8 @@ export function studyModes(deckId, subdeckId) {
     { label: 'Quiz', to: to(paths.deckQuiz, paths.subdeckQuiz) },
     { label: 'Type it out', to: to(paths.deckTypeIt, paths.subdeckTypeIt) },
     { label: 'Front & back', to: to(paths.deckFrontBack, paths.subdeckFrontBack) },
+    // not a way to review: it makes new cards from the user's notes
+    { label: 'AI cards from notes', to: to(paths.deckAiCards, paths.subdeckAiCards) },
   ];
 }
 

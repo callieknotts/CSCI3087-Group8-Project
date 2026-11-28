@@ -34,6 +34,9 @@ export const paths = {
   starredFrontBack: '/flashcards/starred/front-and-back',
   starredRepetition: '/flashcards/starred/repetition',
   // repetition mode (spaced repetition): a whole deck or one subdeck
+  // AI cards: make flashcards from pasted notes (adds cards, so it is not a review mode)
+  deckAiCards: (deckId) => `/decks/${deckId}/ai-cards`,
+  subdeckAiCards: (deckId, subdeckId) => `/decks/${deckId}/subdecks/${subdeckId}/ai-cards`,
   deckRepetition: (deckId, show) => `/decks/${deckId}/repetition${showQuery(show)}`,
   subdeckRepetition: (deckId, subdeckId, show) =>
     `/decks/${deckId}/subdecks/${subdeckId}/repetition${showQuery(show)}`,

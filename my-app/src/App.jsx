@@ -14,6 +14,7 @@ import RepetitionPage from './pages/RepetitionPage';
 import QuizPage from './pages/QuizPage';
 import TypeItOutPage from './pages/TypeItOutPage';
 import FrontBackPage from './pages/FrontBackPage';
+import AiCardsPage from './pages/AiCardsPage';
 import Layout from './components/Layout';
 import Profile from './pages/Profile';
 import './pages/LoginPage.css'; // for the loading screen's layout
@@ -71,6 +72,8 @@ export default function App() {
             <Route path="flashcards/starred/quiz" element={<QuizPage />} />
             <Route path="flashcards/starred/type-it-out" element={<TypeItOutPage />} />
             <Route path="flashcards/starred/front-and-back" element={<FrontBackPage />} />
+            <Route path="decks/:deckId/ai-cards" element={<AiCardsPage />} />
+            <Route path="decks/:deckId/subdecks/:subdeckId/ai-cards" element={<AiCardsPage />} />
             <Route path="decks/:deckId/quiz" element={<QuizPage />} />
             <Route path="decks/:deckId/type-it-out" element={<TypeItOutPage />} />
             <Route path="decks/:deckId/front-and-back" element={<FrontBackPage />} />
