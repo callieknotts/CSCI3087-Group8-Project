@@ -117,3 +117,36 @@
     }
   }
 }
+
+/* "Estimated time" line, and the bar + text shown while the AI works or cards are being added */
+.ai-estimate {
+  margin: 0.75rem 0 0;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.ai-progress {
+  margin-top: 1rem;
+}
+
+.ai-progress-text {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* "12 of 40 kept" with Keep all / Keep none */
+.ai-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  span {
+    margin-right: auto;
+  }
+}
