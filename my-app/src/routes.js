@@ -6,6 +6,7 @@ const showQuery = (show) => (show ? `?show=${show}` : '');
 
 export const paths = {
   home: '/',
+  manageFor: (id) => `/manage?select=${id}`, // the same page with that deck / subdeck selected
   manage: '/manage', // the "+" page: create / edit decks, subdecks and cards
   profile: '/profile',
   search: '/search', // /search?q=text

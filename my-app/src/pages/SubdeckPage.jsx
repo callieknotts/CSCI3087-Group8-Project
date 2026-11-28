@@ -67,6 +67,10 @@ export default function SubdeckPage() {
         {cards.length} {cards.length === 1 ? 'card' : 'cards'}
       </p>
 
+      <p className="detail-edit">
+        <Link to={paths.manageFor(subdeck.id)}>Add or edit cards</Link>
+      </p>
+
       <CardList cards={cards} emptyText="This subdeck doesn't have any cards yet." />
     </main>
   );
