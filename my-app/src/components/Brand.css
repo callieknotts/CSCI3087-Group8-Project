@@ -1,0 +1,16 @@
+/* the app name "Go-N-Study" */
+.brand {
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* bigger and centered above the login / signup forms */
+.brand--auth {
+  justify-self: center;
+  font-size: 2.1rem;
+  margin-bottom: 0.25rem;
+}

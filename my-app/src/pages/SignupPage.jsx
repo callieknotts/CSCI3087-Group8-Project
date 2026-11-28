@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
+import Brand from '../components/Brand';
 import './LoginPage.css'; // use same css as the Login Page
 import '../components/Header.css'; //for the light/dark toggle
 
@@ -95,6 +96,7 @@ export default function SignupPage({ onSwitchToLogin }) {
       <>
         <main className="login-page">
           <div className="login-form">
+            <Brand className="brand--auth" />
             <h1>Account created</h1>
             <p>You can log in now.</p>
             <Button onClick={onSwitchToLogin}>Go to log in</Button>
@@ -109,6 +111,7 @@ export default function SignupPage({ onSwitchToLogin }) {
     <>
       <main className="login-page">
         <form className="login-form" onSubmit={handleSubmit} noValidate>
+          <Brand className="brand--auth" />
           <h1>Create account</h1>
 
           {formError && (

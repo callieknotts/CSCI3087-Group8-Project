@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { paths } from '../routes';
+import Brand from './Brand';
 import './Header.css';
 
 // The website header: home button, search, deck management button and profile menu.
@@ -81,17 +82,22 @@ export default function Header({ onLogout, loggingOut = false }) {
     <>
       <header className="site-header">
         <div className="site-header__bar">
-          <Link
-            to={paths.home}
-            className="icon-btn icon-btn--filled"
-            aria-label="Back to homepage"
-            title="Back to homepage"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 11l9-8 9 8" />
-              <path d="M5 10v10h5v-6h4v6h5V10" />
-            </svg>
-          </Link>
+          <div className="site-header__left">
+            <Link
+              to={paths.home}
+              className="icon-btn icon-btn--filled"
+              aria-label="Back to homepage"
+              title="Back to homepage"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 11l9-8 9 8" />
+                <path d="M5 10v10h5v-6h4v6h5V10" />
+              </svg>
+            </Link>
+            <Link to={paths.home} className="site-header__brand" aria-label="Go-N-Study home">
+              <Brand />
+            </Link>
+          </div>
 
           <form className="site-search" role="search" onSubmit={handleSearch}>
             <input
