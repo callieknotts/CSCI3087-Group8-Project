@@ -233,20 +233,6 @@ test('Cards the user has reviewed are not counted as new', async () => {
     expect(countsOf(screen.getByRole('heading', {name: 'Chemistry'}))).toEqual({New: '0', Learn: '0', Due: '0'});
 });
 
-// "Search your decks" is only a placeholder: it takes text but filters nothing yet
-test('Search your decks takes text but does not filter yet', async () => {
-    const user = userEvent.setup();
-    fakeBackend();
-    renderHome();
-    await screen.findByRole('heading', {name: 'Biology'});
-
-    const box = screen.getByRole('searchbox', {name: 'Search your decks'});
-    await user.type(box, 'zzz');
-
-    expect(box).toHaveValue('zzz');
-    expect(deckOrder()).toHaveLength(3);
-});
-
 // empty library message
 test('Shows a message when there are no decks', async () => {
     fakeBackend({decks: []});
@@ -335,4 +321,40 @@ test('A star on a card that no longer exists is not counted', async () => {
     await screen.findByRole('heading', {name: 'Biology'});
 
     expect(screen.queryByRole('link', {name: /starred cards? in/})).not.toBeInTheDocument();
+});
+
+// the "Search your decks" box filters the list
+test('Typing in the search box shows only matching decks', async () => {
+    const user = userEvent.setup();
+    fakeBackend();
+    renderHome();
+    await screen.findByRole('heading', {name: 'Biology'});
+
+    await user.type(screen.getByRole('searchbox', {name: 'Search your decks'}), 'chem');
+    expect(deckOrder()).toEqual(['Chemistry']);
+
+    await user.clear(screen.getByRole('searchbox', {name: 'Search your decks'}));
+    expect(deckOrder()).toHaveLength(3);
+});
+
+test('Searching for a subdeck name shows its deck with that subdeck open', async () => {
+    const user = userEvent.setup();
+    fakeBackend();
+    renderHome();
+    await screen.findByRole('heading', {name: 'Biology'});
+
+    await user.type(screen.getByRole('searchbox', {name: 'Search your decks'}), 'zoology');
+    expect(deckOrder()).toEqual(['Biology']);
+    expect(screen.getByText(/Zoology/)).toBeInTheDocument();
+    expect(screen.queryByText(/Cells/)).not.toBeInTheDocument();
+});
+
+test('A search with no matches says so', async () => {
+    const user = userEvent.setup();
+    fakeBackend();
+    renderHome();
+    await screen.findByRole('heading', {name: 'Biology'});
+
+    await user.type(screen.getByRole('searchbox', {name: 'Search your decks'}), 'qqqq');
+    expect(screen.getByText(/No decks or subdecks match/)).toBeInTheDocument();
 });

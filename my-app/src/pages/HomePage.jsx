@@ -8,6 +8,7 @@ import {
   listStarredCardIds,
 } from '../api/decksApi';
 import { sortDecks, sortSubdecks } from '../utils/sortDecks';
+import { filterLibrary } from '../utils/searchLibrary';
 import { countCards } from '../utils/reviewSchedule';
 import { countStarred } from '../utils/starredCards';
 import LibraryDeck from '../components/LibraryDeck';
@@ -71,8 +72,7 @@ export default function HomePage() {
   const [loadError, setLoadError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
-  // PLACEHOLDER: "Search your decks" can be typed in, but nothing uses the text yet.
-  // The backend has no search for decks and subdecks. TODO: connect it when it exists.
+  // "Search your decks": filters the list by deck name, description and subdeck name
   const [searchText, setSearchText] = useState('');
 
   const [sortKey, setSortKey] = useState('created_at');
@@ -124,6 +124,13 @@ export default function HomePage() {
   const sortedDecks = useMemo(
     () => (library ? sortDecks(library, sortKey, order) : []),
     [library, sortKey, order],
+  );
+
+  // keep only the decks that match the search box; a deck shown because one of its
+  // subdecks matched is opened so that subdeck is visible
+  const { decks: visibleDecks, autoOpen } = useMemo(
+    () => filterLibrary(sortedDecks, searchText),
+    [sortedDecks, searchText],
   );
 
   return (
@@ -178,14 +185,18 @@ export default function HomePage() {
         </p>
       )}
 
-      {!loadError && library !== null && library.length > 0 && (
+      {!loadError && library !== null && library.length > 0 && visibleDecks.length === 0 && (
+        <p className="library-message">No decks or subdecks match “{searchText.trim()}”.</p>
+      )}
+
+      {!loadError && library !== null && visibleDecks.length > 0 && (
         <ul className="library-list">
-          {sortedDecks.map((deck) => (
+          {visibleDecks.map((deck) => (
             <LibraryDeck
               key={deck.id}
               deck={deck}
               subdecks={deck.subdecks}
-              open={openIds.has(deck.id)}
+              open={openIds.has(deck.id) || autoOpen.has(deck.id)}
               onToggle={() => toggleDeck(deck.id)}
             />
           ))}
