@@ -1,0 +1,48 @@
+/* the search results page (design tokens live in index.css) */
+.search-heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.search-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* one result: a card-like link with the main text, a second line and a small "where" line */
+.search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+.search-result strong {
+  color: var(--text-h);
+}
+
+.search-result small {
+  color: var(--text);
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
