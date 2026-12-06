@@ -56,8 +56,7 @@ export default function Header({ onLogout, loggingOut = false }) {
     };
   }, [menuOpen]);
 
-  // PSEUDO PATH: search is not built in the backend yet. Submitting only goes to
-  // /search?q=..., a placeholder page. Later that page can call the real search.
+  // Submitting opens /search?q=..., which searches deck names, subdeck names and card text.
   function handleSearch(event) {
     event.preventDefault();
     const text = query.trim();
