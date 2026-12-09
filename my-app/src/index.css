@@ -87,10 +87,10 @@ body {
 }
 
 #root {
-  width: 1040px;
-  max-width: 100%;
+  width: 100%;
+  max-width: 1800px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 24px clamp(16px, 3vw, 56px);
   min-height: 100svh;
   display: flex;
   flex-direction: column;

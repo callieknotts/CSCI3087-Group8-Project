@@ -1,9 +1,9 @@
 /* styling for the deck page and the subdeck page (design tokens live in index.css) */
 
-/* the page's main box: centered, no wider than 960px, with space around it */
+/* the page's main box: centered, no wider than 1400px, with space around it */
 .detail {
   width: 100%;
-  max-width: 960px;
+  max-width: 1400px;
   margin: 0 auto;
   box-sizing: border-box;
   padding: 1.5rem 1rem 4rem;
