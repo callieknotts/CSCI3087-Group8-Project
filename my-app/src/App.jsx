@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import HomePage from './pages/HomePage';
@@ -22,7 +23,7 @@ import './pages/LoginPage.css'; // for the loading screen's layout
 export default function App() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
-  const [page, setPage] = useState('login'); // 'login' or 'signup'
+  const [page, setPage] = useState('landing'); // 'landing', 'login' or 'signup'
 
   // On load (and on refresh), ask the server if there is already a session.
   useEffect(() => {
@@ -48,7 +49,7 @@ export default function App() {
   if (user) {
     function handleLoggedOut() {
       setUser(null);
-      setPage('login');
+      setPage('landing');
     }
 
     // Logged in: every page sits inside the Layout (header on top).
@@ -98,14 +99,21 @@ export default function App() {
     );
   }
 
+  if (page === 'landing') {
+    return (<LandingPage onLogin={() => setPage('login')} onSignup={() => setPage('signup')} />);
+  }
+
   if (page === 'signup') {
-    return <SignupPage onSwitchToLogin={() => setPage('login')} />;
+    return (
+      <SignupPage onSwitchToLogin={() => setPage('login')} onBack={() => setPage('landing')} />
+    );
   }
 
   return (
     <LoginPage
       onLogin={setUser}
       onSwitchToSignup={() => setPage('signup')}
+      onBack={() => setPage('landing')}
     />
   );
 }

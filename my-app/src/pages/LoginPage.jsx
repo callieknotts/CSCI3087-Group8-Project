@@ -5,7 +5,7 @@ import Brand from '../components/Brand';
 import './LoginPage.css';
 import '../components/Header.css'; //for the light/dark toggle
 
-export default function LoginPage({ onLogin, onSwitchToSignup }) {
+export default function LoginPage({ onLogin, onSwitchToSignup, onBack }) {
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [formError, setFormError] = useState('');
@@ -98,6 +98,14 @@ export default function LoginPage({ onLogin, onSwitchToSignup }) {
               New here?{' '}
               <button type="button" className="link-button" onClick={onSwitchToSignup}>
                 Create an account
+              </button>
+            </p>
+          )}
+
+          {onBack && (
+            <p className="login-switch">
+              <button type="button" className="link-button" onClick={onBack}>
+                ← Back to home
               </button>
             </p>
           )}
