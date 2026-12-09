@@ -6,6 +6,7 @@ const showQuery = (show) => (show ? `?show=${show}` : '');
 
 export const paths = {
   home: '/',
+  manageFor: (id) => `/manage?select=${id}`, // the same page with that deck / subdeck selected
   manage: '/manage', // the "+" page: create / edit decks, subdecks and cards
   profile: '/profile',
   search: '/search', // /search?q=text
@@ -20,7 +21,23 @@ export const paths = {
   starred: '/starred',
   deckStarred: (deckId) => `/decks/${deckId}/starred`,
   subdeckStarred: (deckId, subdeckId) => `/decks/${deckId}/subdecks/${subdeckId}/starred`,
+  // the three extra review modes. Each has a whole deck, one subdeck, and every starred card:
+  //   quiz (multiple choice), type-it-out (type single-word answers), front & back (every card
+  // asked twice: from its front and from its back)
+  deckQuiz: (deckId) => `/decks/${deckId}/quiz`,
+  subdeckQuiz: (deckId, subdeckId) => `/decks/${deckId}/subdecks/${subdeckId}/quiz`,
+  starredQuiz: '/flashcards/starred/quiz',
+  deckTypeIt: (deckId) => `/decks/${deckId}/type-it-out`,
+  subdeckTypeIt: (deckId, subdeckId) => `/decks/${deckId}/subdecks/${subdeckId}/type-it-out`,
+  starredTypeIt: '/flashcards/starred/type-it-out',
+  deckFrontBack: (deckId) => `/decks/${deckId}/front-and-back`,
+  subdeckFrontBack: (deckId, subdeckId) => `/decks/${deckId}/subdecks/${subdeckId}/front-and-back`,
+  starredFrontBack: '/flashcards/starred/front-and-back',
+  starredRepetition: '/flashcards/starred/repetition',
   // repetition mode (spaced repetition): a whole deck or one subdeck
+  // AI cards: make flashcards from pasted notes (adds cards, so it is not a review mode)
+  deckAiCards: (deckId) => `/decks/${deckId}/ai-cards`,
+  subdeckAiCards: (deckId, subdeckId) => `/decks/${deckId}/subdecks/${subdeckId}/ai-cards`,
   deckRepetition: (deckId, show) => `/decks/${deckId}/repetition${showQuery(show)}`,
   subdeckRepetition: (deckId, subdeckId, show) =>
     `/decks/${deckId}/subdecks/${subdeckId}/repetition${showQuery(show)}`,
