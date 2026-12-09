@@ -66,7 +66,7 @@ const FEATURES = [
   },
   {
     key: 'ai',
-    title: 'AI cards',
+    title: 'AI mode',
     blurb: 'Turn your notes into flashcards in seconds.',
     preview: (
       <div className="landing-mini">
@@ -121,14 +121,15 @@ export default function LandingPage({ onLogin, onSignup }) {
           </p>
         </section>
 
-        {/* Everything below is a preview. Clicking any of it asks the visitor to log in. */}
+        {/* Everything below is a preview. Clicking a card asks the visitor to log in, then takes
+            them straight to that mode (App.jsx remembers which card was clicked). */}
         <section className="landing-features" aria-label="What you can do">
           {FEATURES.map((f) => (
             <button
               key={f.key}
               type="button"
               className="landing-feature"
-              onClick={onLogin}
+              onClick={() => onLogin(f.key)}
               aria-label={`${f.title}: log in to try it`}
             >
               <span className="landing-feature-title">{f.title}</span>

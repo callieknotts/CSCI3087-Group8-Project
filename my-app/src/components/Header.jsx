@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { paths } from '../routes';
 import Brand from './Brand';
 import './Header.css';
 
-// The website header: home button, search, deck management button and profile menu.
+// The website header: home button, search, AI mode (the wand), deck management button and
+// profile menu.
 // It only shows things and sends the user to other pages. Logging out is done by
 // the Layout, which passes it in as onLogout.
 export default function Header({ onLogout, loggingOut = false }) {
@@ -107,6 +108,19 @@ export default function Header({ onLogout, loggingOut = false }) {
               onChange={(e) => setQuery(e.target.value)}
             />
           </form>
+
+          {/* AI mode: make flashcards from notes. Text beside the wand so it can't be missed;
+              on phones only the wand shows (the accessible name stays "AI mode"). */}
+          <NavLink to={paths.ai} className="ai-mode-btn" title="AI mode: make flashcards from your notes">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20 15 9" />
+              <path d="m13.5 7.5 3 3" />
+              <path d="M18 2.5v3M16.5 4h3" />
+              <path d="M20.5 9v2.5M19.25 10.25h2.5" />
+              <path d="M9.5 3v2M8.5 4h2" />
+            </svg>
+            <span className="ai-mode-btn__text">AI mode</span>
+          </NavLink>
 
           <Link
             to={paths.manage}
