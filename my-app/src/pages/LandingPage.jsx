@@ -71,7 +71,7 @@ const FEATURES = [
     preview: (
       <div className="landing-mini">
         <p className="landing-mini-q">Paste notes…</p>
-        <span className="landing-mini-opt landing-mini-opt--on">✨ Generate cards</span>
+        <span className="landing-mini-opt landing-mini-opt--on">Generate cards</span>
       </div>
     ),
   },
@@ -136,9 +136,6 @@ export default function LandingPage({ onLogin, onSignup }) {
                 {f.preview}
               </span>
               <span className="landing-feature-blurb">{f.blurb}</span>
-              <span className="landing-feature-lock" aria-hidden="true">
-                🔒 Log in to try
-              </span>
             </button>
           ))}
         </section>
