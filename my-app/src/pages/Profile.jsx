@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import ProfileStats from "../components/ProfileStats";
 import "./Profile.css";
 
 const EMPTY_FORM = { name: "", username: "", email: "" };
@@ -23,7 +24,6 @@ function getInitials(name) {
 export default function Profile() {
   const [saved, setSaved] = useState(EMPTY_FORM);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [stats, setStats] = useState(null);
   const [memberSince, setMemberSince] = useState(null);
 
   const [loading, setLoading] = useState(true);
@@ -60,7 +60,6 @@ export default function Profile() {
 
         setSaved(values);
         setForm(values);
-        setStats(data.stats || null);
         setMemberSince(data.member_since || null);
       } catch (err) {
         if (!cancelled) setLoadError(err.message);
@@ -204,28 +203,17 @@ async function handleSubmit(e) {
 
         </section>
 
+        {/* Study stats: library numbers, streak, accuracy, activity calendar, card progress */}
+        <section className="profile-stats-section" aria-labelledby="profile-stats-heading">
+          <div className="profile-section-heading">
+            <h2 id="profile-stats-heading">Your study stats</h2>
+            <p>Your decks and reviews at a glance.</p>
+          </div>
+          <ProfileStats />
+        </section>
+
         {/* Dashboard content */}
         <div className="profile-content">
-
-          {/* Statistics */}
-          <section className="profile-stats-section">
-            <div className="profile-section-heading">
-              <h2>Overview</h2>
-              <p>Your activity at a glance.</p>
-            </div>
-
-            <div className="profile-stats">
-              <div className="profile-stat-card">
-                <div className="profile-stat-icon">▤</div>
-                <div>
-                  <p className="profile-stat-label">Total decks</p>
-                  <p className="profile-stat-value">
-                    {stats?.total_decks ?? 0}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
 
           {/* Account settings */}
           <section className="profile-settings">

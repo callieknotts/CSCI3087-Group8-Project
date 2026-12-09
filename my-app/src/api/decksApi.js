@@ -216,3 +216,12 @@ export function submitReview(cardId, rating) {
     body: JSON.stringify({ rating }),
   });
 }
+
+// Reviews per day for the profile stats, in the user's time zone (an IANA name such as
+// 'America/Chicago', so "today" and streaks follow their own days):
+//   { today: '2026-12-09', days: [ { date: '2026-12-07', reviews: 12, again: 3 }, ... ] }
+// Only days with at least one review are listed, oldest first.
+export function getReviewSummary(timeZone) {
+  const query = timeZone ? `?tz=${encodeURIComponent(timeZone)}` : '';
+  return request(`${REVIEWS_URL}summary${query}`);
+}

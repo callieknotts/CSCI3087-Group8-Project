@@ -12,6 +12,11 @@ from presentation.dependencies import (
 )
 
 from use_case.review.reviewSheduler import ReviewScheduler
+from use_case.review.review_summary import (
+    resolve_timezone,
+    summarize_reviews,
+    today_in
+)
 
 from entity.repo.cardreviewstateRepo import (
     CardReviewStateRepository
@@ -28,7 +33,8 @@ from presentation.schemas.review import (
     ReviewStateResponse,
     ReviewStatesResponse,
     DueCardsResponse,
-    ReviewLogResponse
+    ReviewLogResponse,
+    ReviewSummaryResponse
 )
 
 
@@ -127,6 +133,26 @@ def get_review_states(
     return ReviewStatesResponse(
         states=[to_state_response(state) for state in states],
         new_card_intervals=to_intervals_response(None)
+    )
+
+
+# 2c. Reviews per day, for the stats on the profile page (streak, accuracy,
+# activity calendar). tz is the user's IANA time zone so "a day" is their day.
+@router.get("/summary", response_model=ReviewSummaryResponse)
+def get_review_summary(
+    tz: str | None = None,
+    repository: ReviewLogRepository = Depends(
+        get_review_log_repository
+    ),
+    current_user=Depends(get_current_user)
+):
+
+    zone = resolve_timezone(tz)
+    logs = repository.get_all(current_user.id)
+
+    return ReviewSummaryResponse(
+        today=today_in(zone),
+        days=summarize_reviews(logs, zone)
     )
 
 

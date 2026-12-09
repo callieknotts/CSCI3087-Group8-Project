@@ -59,3 +59,14 @@ class ReviewLogResponse(BaseModel):
     reviewed_at: datetime
     previous_interval: float
     next_interval: float
+
+
+class ReviewDayResponse(BaseModel):
+    date: str  # YYYY-MM-DD in the user's time zone
+    reviews: int
+    again: int
+
+
+class ReviewSummaryResponse(BaseModel):
+    today: str  # today's date in the user's time zone
+    days: list[ReviewDayResponse]  # only days with reviews, oldest first

@@ -1,0 +1,394 @@
+/* The study stats on the profile page. Colors come from the light / dark tokens in index.css.
+   Magnitude (the calendar, the card stages, the deck bars) is one hue, the accent, from light
+   to dark, so no color has to be learned. */
+
+.pstats {
+  --pstat-1: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  --pstat-2: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --pstat-3: color-mix(in srgb, var(--accent) 72%, var(--surface));
+  --pstat-4: var(--accent);
+  --pstat-none: color-mix(in srgb, var(--border) 70%, var(--surface));
+  --cell: 12px; /* calendar squares (the legend under it uses them too) */
+  --gap: 3px;
+
+  display: grid;
+  gap: 1rem;
+}
+
+.pstat-message {
+  margin: 1rem 0;
+}
+
+/* ---------- number tiles ---------- */
+
+.pstat-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pstat-tile,
+.pstat-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.pstat-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.pstat-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 1.15rem;
+}
+
+.pstat-label {
+  margin: 0 0 0.2rem;
+  font-size: 0.85rem;
+}
+
+.pstat-value {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.pstat-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+}
+
+/* ---------- panels ---------- */
+
+.pstat-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.pstat-panel {
+  min-width: 0;
+  padding: 1.25rem;
+}
+
+.pstat-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+
+  h3 {
+    margin: 0;
+    color: var(--text-h);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+}
+
+.pstat-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ---------- activity calendar ---------- */
+
+.pcal-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.pcal {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.4rem;
+  row-gap: 0.3rem;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.pcal-months {
+  grid-column: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--cell);
+  gap: var(--gap);
+  height: 1rem;
+
+  span {
+    overflow: visible;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+}
+
+.pcal-days {
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  gap: var(--gap);
+
+  span {
+    font-size: 0.65rem;
+    line-height: var(--cell);
+  }
+}
+
+.pcal-grid {
+  grid-row: 2;
+  grid-column: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--cell);
+  gap: var(--gap);
+}
+
+.pcal-week {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  gap: var(--gap);
+}
+
+.pcal-cell {
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 3px;
+  background: var(--pstat-none);
+}
+
+.pcal-cell--1 { background: var(--pstat-1); }
+.pcal-cell--2 { background: var(--pstat-2); }
+.pcal-cell--3 { background: var(--pstat-3); }
+.pcal-cell--4 { background: var(--pstat-4); }
+
+.pcal-cell--empty {
+  background: transparent;
+}
+
+.pcal-grid .pcal-cell:not(.pcal-cell--empty):hover {
+  outline: 2px solid var(--text-h);
+  outline-offset: 1px;
+}
+
+.pcal-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+
+  span:first-child {
+    margin-right: 0.3rem;
+  }
+
+  span:last-child {
+    margin-left: 0.3rem;
+  }
+}
+
+/* ---------- due today ---------- */
+
+.pdue {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.pdue-item {
+  padding: 0.7rem 0.4rem;
+  border-radius: 12px;
+  background: var(--accent-bg);
+
+  b {
+    display: block;
+    color: var(--text-h);
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+/* ---------- card progress ---------- */
+
+/* one bar split into the four stages, a 2px surface gap between them, rounded ends */
+.pprog-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-bottom: 1rem;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pprog-seg {
+  min-width: 4px;
+}
+
+.pprog-seg--new { background: var(--pstat-none); }
+.pprog-seg--learning { background: var(--pstat-2); }
+.pprog-seg--young { background: var(--pstat-3); }
+.pprog-seg--mature { background: var(--pstat-4); }
+
+.pprog-legend {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+  }
+}
+
+.pprog-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.pprog-name {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-h);
+  font-size: 0.9rem;
+  line-height: 1.25;
+
+  small {
+    color: var(--text);
+    font-size: 0.75rem;
+  }
+}
+
+.pprog-count {
+  color: var(--text-h);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  small {
+    display: block;
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+}
+
+/* ---------- biggest decks ---------- */
+
+.pbig {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 8rem) 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+  }
+}
+
+.pbig-name {
+  overflow: hidden;
+  color: var(--text-h);
+  font-size: 0.9rem;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+
+.pbig-track {
+  height: 10px;
+}
+
+.pbig-bar {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--pstat-3);
+}
+
+.pbig-count {
+  min-width: 2ch;
+  color: var(--text-h);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* phones: two tiles per row, smaller, without the round icons */
+@media (max-width: 560px) {
+  .pstat-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .pstat-tile {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .pstat-icon {
+    display: none;
+  }
+
+  .pstat-value {
+    font-size: 1.3rem;
+  }
+
+  .pstat-panel {
+    padding: 1rem;
+  }
+}
