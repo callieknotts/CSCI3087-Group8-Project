@@ -74,12 +74,16 @@ export default function DeckPage() {
       {/* deck name, with the study-mode dropdown for the WHOLE deck at the top */}
       <div className="detail-head">
         <h1>{deck.deckname}</h1>
-        <ModeMenu modes={studyModes(paths.deckFlashcards(deck.id), paths.deckRepetition(deck.id))} />
+        <ModeMenu modes={studyModes(deck.id)} />
       </div>
       {deck.description && <p className="detail-description">{deck.description}</p>}
       <p className="detail-meta">
         {cards.length} {cards.length === 1 ? 'card' : 'cards'} · {subdecks.length}{' '}
         {subdecks.length === 1 ? 'subdeck' : 'subdecks'}
+      </p>
+
+      <p className="detail-edit">
+        <Link to={paths.manageFor(deck.id)}>Add or edit cards</Link>
       </p>
 
       {/* one section per subdeck with its cards (the subdeck's own page has its flashcard button) */}

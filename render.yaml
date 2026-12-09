@@ -27,6 +27,12 @@ services:
       - key: SESSION_SECRET
         generateValue: true
 
+      # Google AI Studio key for the "AI cards" feature. sync: false = you type the value in
+      # the Render dashboard (Environment tab); it is never stored in this file or in git.
+      # Optional: add GEMINI_MODEL there too to change the model without a code change.
+      - key: GEMINI_API_KEY
+        sync: false
+
       - key: FRONTEND_URL
         fromService:
           type: web

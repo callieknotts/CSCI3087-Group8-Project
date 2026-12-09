@@ -141,6 +141,16 @@ export function createCard(deckId, card) {
   });
 }
 
+// Asks the AI for DRAFT cards from the user's notes: { cards: [{ front, back }] }.
+// Nothing is saved by this: the ones the user keeps are saved with createCard().
+// The Gemini key lives on the server only, so the browser never sees it.
+export function generateCardsFromNotes(deckId, { notes, count }) {
+  return request(`${DECKS_URL}${deckId}/ai/cards`, {
+    method: 'POST',
+    body: JSON.stringify({ notes, count }),
+  });
+}
+
 export function updateCard(deckId, cardId, fields) {
   return request(
     `${DECKS_URL}${deckId}/cards/${cardId}`,
