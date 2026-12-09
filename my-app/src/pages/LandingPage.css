@@ -1,0 +1,181 @@
+.landing-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.landing-bar-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.landing {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.5rem) 4rem;
+  box-sizing: border-box;
+}
+
+.landing-hero {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  text-align: center;
+  padding: clamp(2.5rem, 8vw, 5rem) 0 clamp(2rem, 5vw, 3.5rem);
+}
+
+.landing-hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.landing-hero p {
+  margin: 0;
+  max-width: 38rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.landing-have-account {
+  font-size: 0.95rem !important;
+}
+
+/* ---------- feature previews ---------- */
+
+.landing-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.1rem;
+}
+
+.landing-feature {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.9rem;
+  padding: 1.2rem;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.landing-feature:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
+}
+
+.landing-feature:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.landing-feature-title {
+  color: var(--text-h);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.landing-feature-preview {
+  display: grid;
+  align-items: center;
+  min-height: 7.5rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+}
+
+.landing-feature-blurb {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.landing-feature-lock {
+  justify-self: start;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* mini mock-ups inside the preview box */
+.landing-mini {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--text-h);
+}
+
+.landing-mini p {
+  margin: 0;
+}
+
+.landing-mini--card {
+  justify-items: center;
+  padding: 1rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.landing-mini-side {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.landing-mini-q {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.landing-mini-opt,
+.landing-mini-input {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.landing-mini-opt--on {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.landing-mini--counts {
+  display: flex;
+  justify-content: space-around;
+  font-size: 0.85rem;
+}
+
+.landing-mini--counts span {
+  display: grid;
+  justify-items: center;
+}
+
+.landing-mini--counts b {
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-feature { transition: none; }
+}
