@@ -23,7 +23,7 @@
 
 .manage-page main {
   padding: 24px clamp(16px, 4vw, 40px);
-  max-width: 860px;
+  max-width: 1200px;
   width: 100%;
 }
 

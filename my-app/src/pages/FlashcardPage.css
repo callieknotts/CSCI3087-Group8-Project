@@ -1,10 +1,10 @@
 /* styling for flashcard mode. It uses the site's colors (design tokens in index.css),
    so it follows the light and dark themes like every other page. */
 
-/* the page's main box: centered, no wider than 760px, with space around it */
+/* the page's main box: centered, no wider than 1000px, with space around it */
 .flash {
   width: 100%;
-  max-width: 760px;
+  max-width: 1000px;
   margin: 0 auto;
   box-sizing: border-box;
   padding: 1.5rem 1rem 4rem;
