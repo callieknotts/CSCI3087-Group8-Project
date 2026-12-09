@@ -222,7 +222,10 @@ test('Front & back: Shuffle keeps all 10 questions, and Original order puts them
 
     const seen = [];
     for (let i = 0; i < 10; i++) {
-        seen.push(screen.getByText(/→/).textContent + ' ' + shownText());
+        seen.push(
+            document.querySelector('.fb-direction').textContent.replace(/\s+/g, ' ').trim() +
+                ' ' + shownText()
+        );
         if (i < 9) await user.click(screen.getByRole('button', {name: 'Next question'}));
     }
     const expected = FIVE.flatMap((c) => [
