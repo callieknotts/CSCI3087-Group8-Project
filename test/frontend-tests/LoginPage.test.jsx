@@ -80,3 +80,15 @@ test('Unreachable server shows "Could not reach the server"', async () => {   //
     'Could not reach the server. Try again.'
   );
 });
+
+
+//the log in page has the same eye button
+test('the log in password can be shown and hidden', async () => {
+    const user = userEvent.setup();
+    render(<LoginPage onLogin={() => {}} />);
+    const box = screen.getByLabelText('Password');
+    await user.click(screen.getByRole('button', {name: 'Show password'}));
+    expect(box).toHaveAttribute('type', 'text');
+    await user.click(screen.getByRole('button', {name: 'Hide password'}));
+    expect(box).toHaveAttribute('type', 'password');
+});

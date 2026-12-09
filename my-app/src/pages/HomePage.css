@@ -180,6 +180,14 @@
   }
 }
 
+/* the total sits first, set apart from New / Learn / Due by a thin line on its right */
+.counts .count--total {
+  margin-right: 0.2rem;
+  padding-right: 0.6rem;
+  border-right: 1px solid var(--border);
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
 /* the star count sits after New / Learn / Due, set apart by a thin line. Its star is in the
    accent color so it reads as a different kind of number. */
 .counts .count--star {

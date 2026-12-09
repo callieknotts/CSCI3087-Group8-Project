@@ -1,0 +1,146 @@
+/* /study/:mode: pick a deck (or a subdeck, or the starred cards) to study in one mode */
+
+.pick {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem 4rem;
+  text-align: left;
+}
+
+.pick-back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.pick-head {
+  margin-bottom: 1.25rem;
+
+  h1 {
+    margin: 0.15rem 0 0.35rem;
+    font-size: 1.9rem;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.pick-kicker {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pick-message {
+  margin: 2rem 0;
+  text-align: center;
+}
+
+.pick-empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--accent-border);
+  border-radius: 16px;
+  background: var(--accent-bg);
+  text-align: center;
+
+  p {
+    margin: 0 0 1rem;
+  }
+}
+
+.pick-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* the starred cards shortcut above the deck list */
+.pick-starred {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.18s, color 0.18s;
+
+  &:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+}
+
+.pick-list,
+.pick-subs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pick-deck {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+}
+
+.pick-row--sub {
+  padding: 0.6rem 1rem 0.6rem 1.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+
+  .btn {
+    min-height: 2.2rem;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+  }
+}
+
+.pick-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  strong {
+    color: var(--text-h);
+  }
+
+  small {
+    font-size: 0.85rem;
+  }
+}

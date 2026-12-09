@@ -1,20 +1,361 @@
-/* the AI cards page. Page layout, buttons and notes come from FlashcardPage.css / StudyModes.css */
+/* AI mode: hero header, Write / Review / Add steps, and one panel per step.
+   Colors come from the light and dark tokens in index.css. */
+
+.ai-page {
+  --ai-glow: color-mix(in srgb, var(--accent) 70%, #7c3aed);
+  --wrong: #b42318;
+
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem 4rem;
+  text-align: left;
+}
+
+:root[data-theme='dark'] .ai-page {
+  --wrong: #f97066;
+}
+
+.ai-back {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.ai-message {
+  margin: 2rem 0;
+  text-align: center;
+}
+
+/* ---------- hero ---------- */
+
+.ai-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--ai-glow) 22%, transparent), transparent 55%),
+    linear-gradient(135deg, var(--accent-bg), var(--surface));
+  overflow: hidden;
+}
+
+.ai-hero-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--ai-glow));
+  color: var(--bg);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+
+  .ai-wand {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+.ai-hero-text {
+  min-width: 0;
+
+  h1 {
+    margin: 0.1rem 0 0.3rem;
+    font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    color: var(--text-h);
+    overflow-wrap: anywhere;
+  }
+}
+
+.ai-kicker {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ai-wand {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- step indicator ---------- */
+
+.ai-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.ai-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.ai-step-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ai-step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+
+  strong {
+    color: var(--text-h);
+    font-size: 0.95rem;
+  }
+
+  small {
+    font-size: 0.78rem;
+  }
+}
+
+.ai-step--current {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+
+  .ai-step-dot {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+  }
+}
+
+.ai-step--done .ai-step-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ai-step--todo {
+  opacity: 0.7;
+}
+
+/* ---------- panels ---------- */
+
+.ai-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.ai-error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--wrong) 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--wrong) 8%, transparent);
+  color: var(--wrong);
+  font-weight: 600;
+}
+
+.ai-field-error {
+  margin: 0.5rem 0 0;
+  color: var(--wrong);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ai-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+}
+
+/* labelled selects / inputs (Deck, Subdeck, New deck name, Number of cards) */
+.ai-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--text-h);
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  select,
+  input {
+    min-height: 2.5rem;
+    box-sizing: border-box;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text-h);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 400;
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+  }
+}
+
+.ai-select--grow {
+  flex: 1 1 14rem;
+}
+
+/* "Where should the cards go?" */
+.ai-place {
+  margin: 0 0 1.1rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px dashed var(--accent-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent-bg) 55%, transparent);
+
+  legend {
+    padding: 0 0.35rem;
+    color: var(--text-h);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+}
+
+.ai-place-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  > .ai-select:first-child {
+    flex: 1 1 14rem;
+  }
+}
+
+/* ---------- write step ---------- */
+
+.ai-notes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.ai-label {
+  color: var(--text-h);
+  font-weight: 700;
+}
+
+/* the "Load a text file" chip: the real file input is stretched over it, invisible */
+.ai-file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+
+  &:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.ai-file--off {
+  opacity: 0.5;
+  pointer-events: none;
+}
 
 .ai-notes {
+  display: block;
   width: 100%;
+  min-height: 14rem;
   box-sizing: border-box;
-  padding: 0.75rem 1rem;
+  padding: 0.9rem 1rem;
   border: 2px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
+  border-radius: 14px;
+  background: var(--bg);
   color: var(--text-h);
   font: inherit;
-  line-height: 1.5;
+  line-height: 1.55;
   resize: vertical;
+  transition: border-color 0.2s, box-shadow 0.2s;
 
   &:focus-visible {
     outline: none;
     border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent);
   }
 }
 
@@ -22,118 +363,139 @@
   margin: 0.35rem 0 0;
   color: var(--text);
   font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
 .ai-counter--over {
-  color: var(--wrong, #b42318);
+  color: var(--wrong);
   font-weight: 600;
 }
 
-.ai-options {
+/* Number of cards · estimate · Make flashcards */
+.ai-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.5rem;
+  gap: 0.75rem 1rem;
+  margin-top: 0.9rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
-.ai-file,
-.ai-count {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+.ai-estimate {
+  flex: 1 1 12rem;
+  margin: 0 0 0.55rem;
+  color: var(--text);
   font-size: 0.85rem;
-  font-weight: 600;
-}
 
-.ai-count select {
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text-h);
-  font: inherit;
-}
-
-/* the suggested cards the user checks */
-.ai-drafts {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ai-draft {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.ai-draft--off {
-  opacity: 0.55;
-}
-
-.ai-keep {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.ai-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-
-  textarea {
-    padding: 0.55rem 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--bg);
-    color: var(--text-h);
-    font: inherit;
-    font-size: 1rem;
-    letter-spacing: normal;
-    text-transform: none;
-    resize: vertical;
-
-    &:focus-visible {
-      outline: none;
-      border-color: var(--accent);
-    }
+  small {
+    font-size: 0.78rem;
+    opacity: 0.85;
   }
 }
 
-/* "Estimated time" line, and the bar + text shown while the AI works or cards are being added */
-.ai-estimate {
-  margin: 0.75rem 0 0;
-  color: var(--text);
-  font-size: 0.85rem;
+.ai-go {
+  min-height: 2.9rem;
+  padding: 0.7rem 1.5rem;
+  border: 0;
+  background: linear-gradient(135deg, var(--accent), var(--ai-glow));
+  font-size: 1rem;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--accent), var(--ai-glow));
+    color: var(--bg);
+    filter: brightness(1.08);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
 }
 
-.ai-progress {
-  margin-top: 1rem;
+/* while the AI works: the progress bar and three shimmering placeholder cards */
+.ai-working {
+  margin-top: 1.1rem;
 }
 
-.ai-progress-text {
-  margin: 0.4rem 0 0;
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+.ai-skeletons {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+
+  span {
+    height: 3.25rem;
+    border-radius: 12px;
+    background: linear-gradient(
+      90deg,
+      var(--accent-bg) 0%,
+      color-mix(in srgb, var(--accent-bg) 40%, var(--surface)) 50%,
+      var(--accent-bg) 100%
+    );
+    background-size: 200% 100%;
+    animation: ai-shimmer 1.4s ease-in-out infinite;
+  }
+
+  span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes ai-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-skeletons span {
+    animation: none;
+  }
+}
+
+.ai-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+
+  svg {
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-top: 0.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* ---------- review step ---------- */
+
+.ai-callout {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  background: var(--accent-bg);
+  font-size: 0.9rem;
+
+  strong {
+    color: var(--text-h);
+  }
 }
 
 /* "12 of 40 kept" with Keep all / Keep none */
@@ -148,5 +510,224 @@
 
   span {
     margin-right: auto;
+    color: var(--text-h);
+  }
+}
+
+.ai-small {
+  min-height: 2rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+.ai-drafts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* one suggested card: number + keep toggle on the left, Front and Back side by side */
+.ai-draft {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
+  background: var(--bg);
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+.ai-draft--off {
+  border-left-color: var(--border);
+  opacity: 0.55;
+}
+
+.ai-keep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 3.4rem;
+  padding-top: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+}
+
+.ai-keep-num {
+  color: var(--text-h);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-keep-text {
+  color: var(--text);
+}
+
+.ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  textarea {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text-h);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    resize: vertical;
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+    }
+  }
+}
+
+.ai-progress {
+  margin-top: 1rem;
+}
+
+.ai-progress-text {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* the Review buttons stay in reach while scrolling a long list of cards */
+.ai-actions--sticky {
+  position: sticky;
+  bottom: 0;
+  margin: 1.1rem -1.25rem -1.25rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 18px 18px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.ai-add {
+  margin-left: auto;
+}
+
+.ai-actions--center {
+  justify-content: center;
+}
+
+/* ---------- add step (done) ---------- */
+
+.ai-done {
+  padding: 2rem 1.25rem;
+  text-align: center;
+
+  h2 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.ai-done-check {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--ai-glow));
+  color: var(--bg);
+  font-size: 1.6rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 640px) {
+  .ai-hero {
+    padding: 1.1rem;
+  }
+
+  .ai-hero-badge {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 12px;
+  }
+
+  .ai-step {
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.55rem 0.4rem;
+    text-align: center;
+  }
+
+  .ai-step-text small {
+    display: none;
+  }
+
+  .ai-panel {
+    padding: 1rem;
+  }
+
+  .ai-actions--sticky {
+    margin: 1rem -1rem -1rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .ai-draft {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-keep {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .ai-go {
+    width: 100%;
   }
 }

@@ -49,3 +49,118 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* ---------- password box with the show / hide eye ---------- */
+
+.field-password {
+  position: relative;
+}
+
+.field-password input {
+  padding-right: 3rem; /* room for the eye */
+}
+
+.field-eye {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.18s, background 0.18s;
+}
+
+.field-eye:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.field-eye:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.field-eye svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the rules under the new password: each ticks green once it is met */
+.pw-rules {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.pw-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text);
+  transition: color 0.18s;
+}
+
+.pw-rule-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.pw-rule--met {
+  color: var(--text-h);
+}
+
+.pw-rule--met .pw-rule-icon {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* the "Passwords match" / "don't match" line under Confirm password */
+.pw-match {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pw-match--ok {
+  color: var(--accent);
+}
+
+.pw-match--bad {
+  color: var(--error);
+}
+
+/* read out by screen readers but not shown (the "(done)" after each rule) */
+.pw-rules .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

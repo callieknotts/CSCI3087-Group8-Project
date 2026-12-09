@@ -76,3 +76,15 @@ test('filterByShow keeps only new, learn or due cards, or everything with no kin
     expect(ids('due')).toEqual(['d']);
     expect(ids(null)).toEqual(queue.map((card) => card.id));
 });
+
+test('Learning cards are queued even before they are due; review cards due later are not', () => {
+    const cards = [{id: 'new'}, {id: 'learnSoon'}, {id: 'reviewLater'}, {id: 'due'}];
+    const states = new Map([
+        ['learnSoon', state(10 / 1440, 5 / 1440, 0)], // pressed Again, back in 5 minutes
+        ['reviewLater', state(3, 2)],
+        ['due', state(3, -1)],
+    ]);
+    const queue = buildQueue(cards, states);
+    expect(queue.map((c) => c.id)).toEqual(['due', 'learnSoon', 'new']);
+    expect(filterByShow(queue, states, 'learn').map((c) => c.id)).toEqual(['learnSoon']);
+});

@@ -89,3 +89,13 @@ test('A failed logout shows an error and does not call onLogout', async () => {
     expect(await screen.findByText('Could not log out. Try again.')).toBeInTheDocument();
     expect(onLogout).not.toHaveBeenCalled();
 });
+
+test('the wand button in the header opens AI mode', async () => {
+    const user = userEvent.setup();
+    renderLayout();
+
+    const wand = screen.getByRole('link', {name: 'AI mode'});
+    expect(wand).toHaveAttribute('href', '/ai');
+    await user.click(wand);
+    expect(screen.getByTestId('where')).toHaveTextContent('/ai');
+});
