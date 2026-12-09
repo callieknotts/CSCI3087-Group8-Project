@@ -16,6 +16,8 @@ import QuizPage from './pages/QuizPage';
 import TypeItOutPage from './pages/TypeItOutPage';
 import FrontBackPage from './pages/FrontBackPage';
 import AiCardsPage from './pages/AiCardsPage';
+import PickDeckPage from './pages/PickDeckPage';
+import { afterLoginPath } from './utils/studyModes';
 import Layout from './components/Layout';
 import Profile from './pages/Profile';
 import './pages/LoginPage.css'; // for the loading screen's layout
@@ -24,6 +26,9 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const [page, setPage] = useState('landing'); // 'landing', 'login' or 'signup'
+  // the mode card the visitor clicked on the landing page (for example 'quiz'). After they log
+  // in they go straight to that mode instead of the library. null = they used a plain Log in.
+  const [wanted, setWanted] = useState(null);
 
   // On load (and on refresh), ask the server if there is already a session.
   useEffect(() => {
@@ -44,6 +49,15 @@ export default function App() {
         </div>
       </main>
     );
+  }
+
+  // Logged in: open the page for the landing page card they clicked, if any. The logged-out
+  // screens are not routed, so the address is still "/" here and the router reads the new one.
+  function handleLogin(loggedInUser) {
+    const target = afterLoginPath(wanted);
+    if (target) window.history.replaceState(null, '', target);
+    setWanted(null);
+    setUser(loggedInUser);
   }
 
   if (user) {
@@ -73,6 +87,8 @@ export default function App() {
             <Route path="flashcards/starred/quiz" element={<QuizPage />} />
             <Route path="flashcards/starred/type-it-out" element={<TypeItOutPage />} />
             <Route path="flashcards/starred/front-and-back" element={<FrontBackPage />} />
+            <Route path="ai" element={<AiCardsPage />} />
+            <Route path="study/:mode" element={<PickDeckPage />} />
             <Route path="decks/:deckId/ai-cards" element={<AiCardsPage />} />
             <Route path="decks/:deckId/subdecks/:subdeckId/ai-cards" element={<AiCardsPage />} />
             <Route path="decks/:deckId/quiz" element={<QuizPage />} />
@@ -100,7 +116,18 @@ export default function App() {
   }
 
   if (page === 'landing') {
-    return (<LandingPage onLogin={() => setPage('login')} onSignup={() => setPage('signup')} />);
+    return (
+      <LandingPage
+        onLogin={(feature) => {
+          setWanted(typeof feature === 'string' ? feature : null);
+          setPage('login');
+        }}
+        onSignup={() => {
+          setWanted(null);
+          setPage('signup');
+        }}
+      />
+    );
   }
 
   if (page === 'signup') {
@@ -111,9 +138,12 @@ export default function App() {
 
   return (
     <LoginPage
-      onLogin={setUser}
+      onLogin={handleLogin}
       onSwitchToSignup={() => setPage('signup')}
-      onBack={() => setPage('landing')}
+      onBack={() => {
+        setWanted(null);
+        setPage('landing');
+      }}
     />
   );
 }

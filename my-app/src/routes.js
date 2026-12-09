@@ -35,7 +35,13 @@ export const paths = {
   starredFrontBack: '/flashcards/starred/front-and-back',
   starredRepetition: '/flashcards/starred/repetition',
   // repetition mode (spaced repetition): a whole deck or one subdeck
-  // AI cards: make flashcards from pasted notes (adds cards, so it is not a review mode)
+  // AI cards: make flashcards from pasted notes (adds cards, so it is not a review mode).
+  // `ai` is the stand-alone AI mode (the wand in the header): the user picks where the cards go.
+  // The deck / subdeck versions are opened from the create & edit page, with the place already set.
+  ai: '/ai',
+  // "pick a deck, then study it in this mode" (where the landing page's mode cards lead after
+  // login). mode is one of the keys in utils/studyModes.js's MODE_PICKERS.
+  pickDeck: (mode) => `/study/${mode}`,
   deckAiCards: (deckId) => `/decks/${deckId}/ai-cards`,
   subdeckAiCards: (deckId, subdeckId) => `/decks/${deckId}/subdecks/${subdeckId}/ai-cards`,
   deckRepetition: (deckId, show) => `/decks/${deckId}/repetition${showQuery(show)}`,

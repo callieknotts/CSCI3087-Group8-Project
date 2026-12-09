@@ -25,3 +25,52 @@ export function starredStudyModes() {
     { label: 'Front & back', to: paths.starredFrontBack },
   ];
 }
+
+// The modes the landing page offers, for the "pick a deck" page they lead to after login
+// (/study/:mode). The keys are the landing page's feature keys. Each mode says where a whole
+// deck, one subdeck and the starred cards are studied in it.
+export const MODE_PICKERS = {
+  flashcards: {
+    title: 'Flashcards',
+    blurb: 'Flip through your cards, shuffle them, and star the hard ones.',
+    deck: paths.deckFlashcards,
+    subdeck: paths.subdeckFlashcards,
+    starred: paths.starredFlashcards,
+  },
+  quiz: {
+    title: 'Quiz',
+    blurb: 'Multiple choice questions made from your cards.',
+    deck: paths.deckQuiz,
+    subdeck: paths.subdeckQuiz,
+    starred: paths.starredQuiz,
+  },
+  type: {
+    title: 'Type it out',
+    blurb: 'Type the answer from memory to lock it in.',
+    deck: paths.deckTypeIt,
+    subdeck: paths.subdeckTypeIt,
+    starred: paths.starredTypeIt,
+  },
+  frontback: {
+    title: 'Front & back',
+    blurb: 'Every card is asked twice, once from each side.',
+    deck: paths.deckFrontBack,
+    subdeck: paths.subdeckFrontBack,
+    starred: paths.starredFrontBack,
+  },
+  repetition: {
+    title: 'Repetition',
+    blurb: 'Review each card right when it is due.',
+    deck: (deckId) => paths.deckRepetition(deckId),
+    subdeck: (deckId, subdeckId) => paths.subdeckRepetition(deckId, subdeckId),
+    starred: paths.starredRepetition,
+  },
+};
+
+// Where a landing page feature card leads once the visitor has logged in. AI mode makes cards
+// rather than studying them, so it opens its own page; the other modes open their deck picker.
+export function afterLoginPath(featureKey) {
+  if (featureKey === 'ai') return paths.ai;
+  if (MODE_PICKERS[featureKey]) return paths.pickDeck(featureKey);
+  return null;
+}

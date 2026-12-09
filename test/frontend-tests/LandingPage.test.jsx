@@ -34,7 +34,7 @@ test('Clicking a feature preview sends the visitor to log in', async () => {
     render(<LandingPage onLogin={onLogin} onSignup={() => {}} />);
 
     await user.click(screen.getByRole('button', {name: /Flashcards: log in to try it/}));
-    await user.click(screen.getByRole('button', {name: /AI cards: log in to try it/}));
+    await user.click(screen.getByRole('button', {name: /AI mode: log in to try it/}));
     expect(onLogin).toHaveBeenCalledTimes(2);
 });
 
