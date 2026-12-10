@@ -80,7 +80,7 @@
 /* Content layout */
 .profile-content {
   display: grid;
-  grid-template-columns: 0.8fr 1.5fr;
+  grid-template-columns: minmax(0, 720px);
   gap: 2rem;
   align-items: start;
 }

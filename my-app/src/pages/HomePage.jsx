@@ -51,13 +51,21 @@ async function loadLibrary() {
         const subCards = cards.filter((card) => card.subdeck_id === sub.id);
         return {
           ...sub,
-          counts: { ...countCards(subCards, states), starred: countStarred(subCards, starred) },
+          counts: {
+            total: subCards.length,
+            ...countCards(subCards, states),
+            starred: countStarred(subCards, starred),
+          },
         };
       });
 
       return {
         ...deck,
-        counts: { ...countCards(cards, states), starred: countStarred(cards, starred) },
+        counts: {
+          total: cards.length,
+          ...countCards(cards, states),
+          starred: countStarred(cards, starred),
+        },
         subdecks: sortSubdecks(subsWithCounts),
       };
     }),

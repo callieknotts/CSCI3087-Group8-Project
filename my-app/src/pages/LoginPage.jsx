@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import TextField from '../components/TextField';
+import PasswordField from '../components/PasswordField';
 import Button from '../components/Button';
 import Brand from '../components/Brand';
 import './LoginPage.css';
@@ -81,9 +82,8 @@ export default function LoginPage({ onLogin, onSwitchToSignup, onBack }) {
             autoComplete="username"
           />
 
-          <TextField
+          <PasswordField
             label="Password"
-            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"

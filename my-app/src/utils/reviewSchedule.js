@@ -41,11 +41,18 @@ function dueTime(state) {
   return new Date(/(Z|[+-]\d\d:?\d\d)$/i.test(text) ? text : `${text}Z`).getTime();
 }
 
-// The cards to study now: cards that are due (earliest first), then never-reviewed cards.
-// states: Map of card id -> review state. Cards scheduled for later are left out.
+// A reviewed card goes into the queue if it is due, or if it is still being learned (Again
+// brings a card back after a few minutes): learning cards can always be studied, so leaving
+// Repetition mode doesn't hide them from the Learn number until their minutes are up.
+function studyNow(state, now) {
+  return dueTime(state) <= now || cardKind(state) === 'learn';
+}
+
+// The cards to study now: due and learning cards (earliest first), then never-reviewed cards.
+// states: Map of card id -> review state. Review cards scheduled for later are left out.
 export function buildQueue(cards, states, now = Date.now(), newLimit = NEW_CARD_LIMIT) {
   const due = cards
-    .filter((card) => states.has(card.id) && dueTime(states.get(card.id)) <= now)
+    .filter((card) => states.has(card.id) && studyNow(states.get(card.id), now))
     .sort((a, b) => dueTime(states.get(a.id)) - dueTime(states.get(b.id)));
   const fresh = cards.filter((card) => !states.has(card.id)).slice(0, newLimit);
   return [...due, ...fresh];
@@ -53,7 +60,7 @@ export function buildQueue(cards, states, now = Date.now(), newLimit = NEW_CARD_
 
 // How many cards of each kind are in a queue: { new, learn, due }.
 //   new    never reviewed
-//   learn  being relearned (interval under a day, for example after Again) and due now
+//   learn  being relearned (interval under a day, for example after Again), due or not
 //   due    cards in review that are due now
 export function countQueue(queue, states) {
   const counts = { new: 0, learn: 0, due: 0 };

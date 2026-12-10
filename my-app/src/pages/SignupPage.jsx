@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import TextField from '../components/TextField';
+import PasswordField from '../components/PasswordField';
+import { checkPassword, passwordIsValid } from '../utils/passwordRules';
 import Button from '../components/Button';
 import Brand from '../components/Brand';
 import './LoginPage.css'; // use same css as the Login Page
@@ -10,6 +12,7 @@ export default function SignupPage({ onSwitchToLogin, onBack }) {
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState(''); // the password typed a second time
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -29,8 +32,15 @@ export default function SignupPage({ onSwitchToLogin, onBack }) {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }
 
+  // Create account waits until the password meets every rule and both boxes match
+  const rules = checkPassword(password);
+  const passwordOk = passwordIsValid(password);
+  const matches = confirm.length > 0 && confirm === password;
+  const canSubmit = passwordOk && matches && !submitting;
+
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!canSubmit) return;
     setFormError('');
     setFieldErrors({});
     setSubmitting(true);
@@ -145,16 +155,42 @@ export default function SignupPage({ onSwitchToLogin, onBack }) {
             autoComplete="username"
           />
 
-          <TextField
+          <PasswordField
             label="Password"
-            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={fieldErrors.password}
             autoComplete="new-password"
+            hint={
+              <ul className="pw-rules" aria-label="Password must have">
+                {rules.map((rule) => (
+                  <li key={rule.key} className={`pw-rule${rule.met ? ' pw-rule--met' : ''}`}>
+                    <span className="pw-rule-icon" aria-hidden="true">
+                      {rule.met ? '✓' : ''}
+                    </span>
+                    {rule.label}
+                    <span className="visually-hidden">{rule.met ? ' (done)' : ' (not yet)'}</span>
+                  </li>
+                ))}
+              </ul>
+            }
           />
 
-          <Button type="submit" disabled={submitting}>
+          <PasswordField
+            label="Confirm password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            autoComplete="new-password"
+            hint={
+              confirm.length > 0 && (
+                <p className={`pw-match ${matches ? 'pw-match--ok' : 'pw-match--bad'}`} aria-live="polite">
+                  {matches ? '✓ Passwords match' : "Passwords don't match"}
+                </p>
+              )
+            }
+          />
+
+          <Button type="submit" disabled={!canSubmit}>
             {submitting ? 'Creating account…' : 'Create account'}
           </Button>
 

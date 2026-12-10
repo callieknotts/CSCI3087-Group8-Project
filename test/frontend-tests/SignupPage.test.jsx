@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {vi, afterEach} from 'vitest';
 import SignupPage from '../../my-app/src/pages/SignupPage';
@@ -54,8 +54,9 @@ test('a server validation error appears under the password field', async () => {
   await user.type(screen.getByLabelText('Email'), 'user@example.com');
   await user.type(screen.getByLabelText('Name'), 'Fred');
   await user.type(screen.getByLabelText('Username'), 'fred4');
-  //fill in the Password box with a password that has no uppercase letter.
-  await user.type(screen.getByLabelText('Password'), 'str0ng!pass');
+  //a password the page accepts, but the server still rejects (its message is shown)
+  await user.type(screen.getByLabelText('Password'), 'Str0ng!pass');
+  await user.type(screen.getByLabelText('Confirm password'), 'Str0ng!pass');
   await user.click(screen.getByRole('button', {name: 'Create account'}));
 
   expect(
@@ -83,6 +84,7 @@ test('a successful signup shows "Account created"', async () => {
   await user.type(screen.getByLabelText('Name'), 'Fred');
   await user.type(screen.getByLabelText('Username'), 'fred4');
   await user.type(screen.getByLabelText('Password'), 'Str0ng!Pass');
+  await user.type(screen.getByLabelText('Confirm password'), 'Str0ng!Pass');
   // Click the submit button.
   await user.click(screen.getByRole('button', {name: 'Create account'}));
 
@@ -90,4 +92,64 @@ test('a successful signup shows "Account created"', async () => {
   expect(await screen.findByRole('heading', { name:'Account created'})).toBeInTheDocument();
   expect(screen.getByText('You can log in now.')).toBeInTheDocument();
   expect(screen.getByRole('button', {name: 'Go to log in'})).toBeInTheDocument();
+});
+
+
+
+//each password rule ticks off while typing, and Create account waits for all of them
+test('the password rules tick off as you type, and Create account waits for them', async () => {
+  const user = userEvent.setup();
+  const fetchSpy = vi.spyOn(globalThis, 'fetch');
+  render(<SignupPage />);
+
+  const rules = screen.getByRole('list', {name: 'Password must have'});
+  const rule = (text) => within(rules).getByText(text).closest('li');
+  const button = screen.getByRole('button', {name: 'Create account'});
+
+  expect(rule('At least 8 characters')).toHaveTextContent('(not yet)');
+  expect(button).toBeDisabled();
+
+  await user.type(screen.getByLabelText('Password'), 'abcdefgh');
+  expect(rule('At least 8 characters')).toHaveTextContent('(done)');
+  expect(rule('A lowercase letter')).toHaveTextContent('(done)');
+  expect(rule('An uppercase letter')).toHaveTextContent('(not yet)');
+  expect(rule('A number')).toHaveTextContent('(not yet)');
+  expect(rule(/A special character/)).toHaveTextContent('(not yet)');
+
+  await user.type(screen.getByLabelText('Password'), 'A1!');
+  for (const li of within(rules).getAllByRole('listitem')) expect(li).toHaveTextContent('(done)');
+  expect(button).toBeDisabled(); // still needs the confirm box
+
+  await user.click(button);
+  expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+//the confirm box says whether the two passwords match
+test('confirm password says whether the passwords match', async () => {
+  const user = userEvent.setup();
+  render(<SignupPage />);
+
+  await user.type(screen.getByLabelText('Password'), 'Str0ng!Pass');
+  await user.type(screen.getByLabelText('Confirm password'), 'Str0ng!Pas');
+  expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
+  expect(screen.getByRole('button', {name: 'Create account'})).toBeDisabled();
+
+  await user.type(screen.getByLabelText('Confirm password'), 's');
+  expect(screen.getByText('✓ Passwords match')).toBeInTheDocument();
+  expect(screen.getByRole('button', {name: 'Create account'})).toBeEnabled();
+});
+
+//the eye button shows and hides the password
+test('the eye button shows and hides the password', async () => {
+  const user = userEvent.setup();
+  render(<SignupPage />);
+
+  const box = screen.getByLabelText('Password');
+  expect(box).toHaveAttribute('type', 'password');
+  await user.click(screen.getByRole('button', {name: 'Show password'}));
+  expect(box).toHaveAttribute('type', 'text');
+  await user.click(screen.getByRole('button', {name: 'Hide password'}));
+  expect(box).toHaveAttribute('type', 'password');
+  //the confirm box has its own eye
+  expect(screen.getByRole('button', {name: 'Show confirm password'})).toBeInTheDocument();
 });

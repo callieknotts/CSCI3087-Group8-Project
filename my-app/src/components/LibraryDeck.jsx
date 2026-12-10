@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom';
 import { paths } from '../routes';
 import './Button.css';
 
-// The New / Learn / Due numbers: the cards Repetition mode would start with right now.
+// The Total / New / Learn / Due numbers. Total is how many cards the deck or subdeck holds
+// (a deck's total includes its subdecks' cards). New / Learn / Due are the cards Repetition
+// mode would start with right now.
 // A number above 0 is a link that opens Repetition mode with just those cards; a 0 is plain
 // text, because there would be nothing to study.
 // Next to them sits a star with the number of starred cards. It links to the starred cards
 // page for this deck or subdeck (a 0 is plain text, same as the others).
-const NO_COUNTS = { new: 0, learn: 0, due: 0, starred: 0 };
+const NO_COUNTS = { total: 0, new: 0, learn: 0, due: 0, starred: 0 };
 
 const KINDS = [
   { key: 'new', label: 'New', word: 'new' },
@@ -28,6 +30,13 @@ function Counts({ counts = NO_COUNTS, studyPath, starredPath, name }) {
 
   return (
     <div className="counts" title="Click a number to study just those cards in Repetition mode">
+      <div
+        className="count count--total"
+        title={`${counts.total ?? 0} ${counts.total === 1 ? 'card' : 'cards'} in total`}
+      >
+        <b>{counts.total ?? 0}</b>
+        <span>Total</span>
+      </div>
       {KINDS.map(({ key, label, word }) => {
         const number = counts[key];
         const inside = (

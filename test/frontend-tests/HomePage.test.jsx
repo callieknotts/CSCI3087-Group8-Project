@@ -168,11 +168,11 @@ test('Decks and subdecks have See buttons with paths and show counts', async () 
 });
 
 // the three numbers of the row that a name belongs to, for example {New: '2', Learn: '1', Due: '0'}
-// (the star count next to them is tested on its own, so it is left out here)
+// (the total and the star count next to them are tested on their own, so they are left out here)
 function countsOf(nameElement) {
     const row = nameElement.closest('.library-row');
     return Object.fromEntries(
-        [...row.querySelectorAll('.count:not(.count--star)')].map((count) => [
+        [...row.querySelectorAll('.count:not(.count--star):not(.count--total)')].map((count) => [
             count.querySelector('span').textContent,
             count.querySelector('b').textContent,
         ])
@@ -231,6 +231,38 @@ test('Cards the user has reviewed are not counted as new', async () => {
     await screen.findByRole('heading', {name: 'Chemistry'});
 
     expect(countsOf(screen.getByRole('heading', {name: 'Chemistry'}))).toEqual({New: '0', Learn: '0', Due: '0'});
+});
+
+// the total comes first in every row: how many cards the deck or subdeck holds
+test('Each deck and subdeck shows its total number of cards first', async () => {
+    fakeBackend();
+    renderHome();
+    await screen.findByRole('heading', {name: 'Biology'});
+    await userEvent.setup().click(screen.getByRole('button', {name: 'Show subdecks of Biology'}));
+
+    const totalOf = (el) => {
+        const first = el.closest('.library-row').querySelector('.count');
+        return [first.querySelector('span').textContent, first.querySelector('b').textContent];
+    };
+    expect(totalOf(screen.getByRole('heading', {name: 'Biology'}))).toEqual(['Total', '5']); // includes its subdecks
+    expect(totalOf(screen.getByText('– Cells'))).toEqual(['Total', '2']);
+    expect(totalOf(screen.getByText('– Zoology'))).toEqual(['Total', '2']);
+    expect(totalOf(screen.getByRole('heading', {name: 'Chemistry'}))).toEqual(['Total', '1']);
+    expect(totalOf(screen.getByRole('heading', {name: 'Art'}))).toEqual(['Total', '0']);
+});
+
+// After Again a card comes back in 10 minutes. Leaving Repetition mode must not hide it:
+// it still counts as Learn and can be studied straight away.
+test('A card pressed Again still counts as Learn before its 10 minutes are up', async () => {
+    fakeBackend({states: [state('c6', 10 / 1440, 9 / 1440)]}); // Chemistry's card: Again, due in 9 minutes
+    renderHome();
+    await screen.findByRole('heading', {name: 'Chemistry'});
+
+    expect(countsOf(screen.getByRole('heading', {name: 'Chemistry'}))).toEqual({New: '0', Learn: '1', Due: '0'});
+    expect(screen.getByRole('link', {name: 'Study 1 learning card in Chemistry'})).toHaveAttribute(
+        'href',
+        '/decks/c/repetition?show=learn'
+    );
 });
 
 // empty library message
